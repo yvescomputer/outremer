@@ -3,7 +3,7 @@ import math, sys, unicodedata
 from pathlib import Path
 from letters import ALL, CY, MARKS, NUM, Face
 
-FAMILY, VERSION = 'Minou', '1.000'
+FAMILY, VERSION = 'Outremer', '1.000'
 SLANT = 9.5
 RIGHTS = ('Copyright 2026 Yves Computer Company. All rights reserved.', 'Only for Klein and its surfaces. See LICENSE.md.')
 HERE = Path(__file__).parent

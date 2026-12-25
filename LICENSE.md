@@ -1,8 +1,8 @@
-# Minou font license
+# Outremer font license
 
 Copyright (c) 2026 Yves Computer Company. All rights reserved.
 
-**Minou is Klein's typeface. It may only be used in Klein's own surfaces.**
+**Outremer is Klein's typeface. It may only be used in Klein's own surfaces.**
 
 This license covers everything in this folder: the drawings, the scripts that build them, and the font files,
 in any format and under any file name ("the font").

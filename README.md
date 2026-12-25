@@ -1,4 +1,4 @@
-# Minou
+# Outremer
 
 > **Only for Klein.** You can read the source here, but the font may only be used in Klein's own surfaces.
 > It is not an open source font. See [LICENSE.md](LICENSE.md).
