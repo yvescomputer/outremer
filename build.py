@@ -9,7 +9,7 @@ RIGHTS = ('Copyright 2026 Yves Computer Company. All rights reserved.', 'Only fo
 HERE = Path(__file__).parent
 
 # Room on each side of a letter, by the shape it shows there: Thin, Regular, Black.
-ROOM = {'I': (88, 79, 47), 'O': (53, 46, 24), 'D': (20, 15, 4), 'T': (26, 23, 10), 'R': (10, 6, 0), 'L': (30, 24, 8), 'F': (0, -4, -8),
+ROOM = {'I': (92, 83, 49), 'O': (55, 48, 25), 'D': (20, 15, 4), 'T': (26, 23, 10), 'R': (10, 6, 0), 'L': (34, 28, 12), 'F': (0, -4, -8),
         'C': (40, 33, 15), 'S': (49, 42, 22), 'A': (49, 42, 22), 'K': (16, 8, 0), 'E': (44, 38, 22), 'P': (52, 42, 22), 'Z': (38, 32, 18),
         'Q': (40, 32, 18), 'H': (50, 44, 28), 'V': (36, 30, 14), 'M': (60, 54, 34), 's': (32, 26, 14)}
 NAMES = '''₪ sheqel € Euro ₱ peso ₴ hryvnia ₹ rupee ₽ ruble ™ trademark ↑ arrowup ↓ arrowdown − minus Ꞌ uniA78B ꞌ uniA78C ȷ dotlessj ə schwa Ə Schwa
@@ -73,7 +73,7 @@ class Master:
     def put(s, name, g, dx, w): g.move(dx); s.G[name] = dict(cs=g.outlines(s.slant, s.f.X / 2), up=g.outlines(), parts=[], w=round(w), dx=dx)
     def tabular(s):
         if s.mono: return
-        w = round(s.f.p(566, 596, 668))
+        w = round(s.f.p(592, 624, 694))
         for n in NUM:
             if n != 'one': x0, x1, *_ = ext(s.G[n]['up']); s.G[n + '.tf'] = dict(cs=[], parts=[(n, round(w / 2 - (x0 + x1) / 2), 0)], w=w, dx=0)
         g = s.G['one.tf']; x0, x1, *_ = ext(g['up']); d = round(w / 2 - (x0 + x1) / 2); g['w'] = w
@@ -83,7 +83,7 @@ class Master:
         f, G = s.f, s.G[b]; x0, x1, *_ = ext(G['up']); dx = G['dx']; cap = b[0].isupper(); mid = (x0 + x1) / 2
         if b in ('dotlessi', 'dotlessj', 'i', 'j', 'l'): mid = dx + f.v / 2
         if b == 'L': mid = dx + f.V / 2 + f.p(20, 30, 50)
-        if b == 'a' and not f.italic: mid = dx + f.W((374, 398, 484), (380, 404, 458)) * .49
+        if b == 'a' and not f.italic: mid = dx + f.W((404, 432, 516), (380, 404, 458)) * .49
         if m == 'horncomb': return x1 - f.p(36, 56, 100), (f.C - f.X if cap else 0)
         if m == 'ogonekcomb': return {'A': x1 - f.p(20, 50, 100), 'a': x1 - f.p(52, 76, 110), 'E': x1 - f.p(50, 60, 80), 'e': x0 + (x1 - x0) * .66, 'U': mid + 20, 'u': x1 - f.v / 2}.get(b, mid), 0
         if m in LOW: return mid, 0

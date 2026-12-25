@@ -10,14 +10,14 @@ def glyph(name, l='I', r='I', uni=None):
 class Face:
     def __init__(s, t, mono=False, italic=False):
         s.t, s.mono, s.italic = t, mono, italic; p = s.p
-        s.X, s.C, s.A, s.D = p(522, 528, 546), 700, p(738, 740, 748), p(-194, -198, -206)
-        s.o, s.K = p(8, 10, 13), p(.575, .59, .61)
+        s.X, s.C, s.A, s.D = p(522, 528, 546), 700, p(722, 724, 734), p(-196, -200, -212)
+        s.o, s.K = p(8, 10, 13), p(.575, .592, .612)
         s.v, s.h = s.W((26, 82, 186), (26, 80, 164)), s.W((24, 72, 144), (24, 70, 130))
         s.V, s.H = s.W((28, 90, 204), (27, 84, 172)), s.W((25, 78, 158), (25, 74, 138))
         s.j = p(19, 42, 74)      # how thin a curve gets where it grows out of a stem
-        s.ew, s.eh, s.gap = p(40, 86, 158), p(76, 106, 172), p(104, 98, 58)  # an eye over a letter
+        s.ew, s.eh, s.gap = p(38, 86, 160), p(70, 98, 164), p(108, 98, 50)  # an eye over a letter
         s.dw, s.dh = s.W((50, 106, 186), (62, 122, 184)), s.W((70, 130, 204), (86, 146, 204))  # an eye on the line: full stop
-        s.italic_a = italic
+        s.italic_a = False
     def p(s, a, b, c): return lerp(a, b, s.t) if s.t <= 1 else lerp(b, c, s.t - 1)
     def W(s, text, mono=None): return s.p(*(mono if s.mono and mono else text))
     def g(s): return Glyph(s.K)
@@ -31,37 +31,37 @@ def arch(f, g, x0, x1, v=None, top=None, foot=0, h=None):
 def bowl(f, g, x0, x1, v=None, X=None):
     v, X = v or f.v, X or f.X; j, o, h, r = min(f.j, v * .75), f.o, f.h, v * 1.04; xm = lerp((x0 + v + x1 - r) / 2, lerp(x0 + v - j, x1, .5), f.p(1, .7, .2))
     g.stroke((x0 + v - j / 2, X * .635, 90, j), (xm, X + o - h / 2, 0, h), (x1 - r / 2, X / 2, -90, r), (xm, -o + h / 2, 180, h), (x0 + v - j / 2, X * .365, 90, j))
-def tail(f, g, x, top, v, reach, y=None, drop=0):
-    """A stem whose foot turns up like the corner of a smile. x is the stem's left edge."""
-    h, b = f.h * .98, -f.o * .8 + drop; c = x + v / 2; yt = b + h / 2
-    g.stroke((c, top, -90, v, 0), (c, b + f.p(116, 146, 190), -90, v), (lerp(c, x + reach, .63), yt, 0, h), (x + reach, yt + f.p(16, 18, 14), f.p(25, 24, 16), h * .95), cut=(0, 90))
+def tail(f, g, x, top, v, reach, bend=None):
+    """A stem that turns into a short flat foot, cut upright. x is the stem's left edge."""
+    h = f.h * f.p(1, .98, .96); c = x + v / 2; turn = min(x + v + (bend or f.p(48, 48, 34)), x + reach - 8)
+    g.stroke((c, top, -90, v, 0), (c, f.p(118, 146, 186), -90, v), (turn, h / 2, 0, h, 0), (x + reach, h / 2, 0, h), cut=(0, 90))
 def six(f, w, C):
-    g, V, H, o = f.g(), f.V * .98, f.H, f.o; T = C * .615
-    g.ring(0, -o, w, T, V, H * .97); a = (w * f.p(.70, .70, .655), C); q = (V / 2, T / 2 + C * .15); t = ang(a, q); b = (lerp(a[0], q[0], .60), lerp(C, q[1], .60))
-    g.stroke((*a, t, V * .98, 0), (*b, t, V * .98), (V / 2, T / 2 - o / 2, -90, V), cut=(0, None)); return g
+    g, V, H, o = f.g(), f.V * .98, f.H, f.o; T = C * f.p(.625, .632, .645)
+    g.ring(0, -o, w, T, V, H * f.p(1, .97, .90))
+    g.stroke((w - V * .50 - f.p(16, 16, 12), C * f.p(.755, .742, .745), 101, V * .95), (w * .525, C + o - H / 2, 180, H), (V / 2, C * f.p(.46, .47, .47), -90, V, 0), (V / 2, C * .30, -90, V), cut=(0, None)); return g
 def ess(f, w, X, v, h, mid):
-    g, o, e = f.g(), f.o, v * .95; t = f.p(26, 78, 150) if v < f.V else f.p(27, 86, 172); t = min(t, v)
-    g.stroke((w - v * .46 - f.p(6, 6, 4), X * f.p(.745, .728, .705), 108, v * .90), (w * .505, X + o - h / 2, 180, h), (e / 2 + f.p(8, 8, 8), X * .738, -90, e),
-             (w * .5, X * mid, f.p(-19, -17, -15), t), (w - e / 2, X * .268, -90, e), (w * .49, -o + h / 2, 180, h), (v * .46, X * f.p(.255, .272, .295), 108, v * .90), cut=(0, 0)); return g
+    g, o, e = f.g(), f.o, v * .97; t = f.p(26, 78, 150) if v < f.V else f.p(27, 86, 172); t = min(t, v); u = v * .95
+    g.stroke((w - u * .5 - f.p(12, 14, 10), X * f.p(.715, .700, .690), 99, u), (w * .5, X + o - h / 2, 180, h), (e / 2 + f.p(10, 12, 10), X * .738, -90, e),
+             (w * .5, X * mid, f.p(-15, -13, -11), t), (w - e / 2, X * .268, -90, e), (w * .49, -o + h / 2, 180, h), (u * .5, X * f.p(.288, .302, .312), 99, u), cut=(0, 0)); return g
 def chev(f, g, x0, x1, X, wx, flat, y0=0, cx=None):
     """v: two straight strokes that meet in one flat foot."""
     c = (x0 + x1) / 2 if cx is None else cx; a = c - flat / 2 - x0; n = (c - x0 - wx) / a
     g.poly((x0, X), (c - flat / 2, y0), (c + flat / 2, y0), (x1, X), (x1 - wx, X), (c, X - (X - y0) * n), (x0 + wx, X)); return g
 # ---- lowercase ----
 @glyph('n')
-def n(f, g): w = f.W((388, 400, 480), (404, 424, 470)); g.rect(0, 0, f.v, f.X); arch(f, g, 0, w)
+def n(f, g): w = f.W((398, 412, 492), (404, 424, 470)); g.rect(0, 0, f.v, f.X); arch(f, g, 0, w)
 @glyph('h')
-def h(f, g): w = f.W((388, 400, 480), (404, 424, 470)); g.rect(0, 0, f.v, f.A); arch(f, g, 0, w)
+def h(f, g): w = f.W((398, 412, 492), (404, 424, 470)); g.rect(0, 0, f.v, f.A); arch(f, g, 0, w)
 @glyph('m')
 def m(f, g):
     w, v = f.W((644, 664, 786), (468, 492, 530)), f.W((26, 80, 172), (25, 66, 108)); c = w / 2 + v / 2; h = min(f.h, f.W((24, 72, 144), (24, 66, 112)))
     g.rect(0, 0, v, f.X); arch(f, g, 0, c, v, h=h); arch(f, g, c - v, w, v, h=h)
 @glyph('u')
-def u(f, g): n(f, g); g.turn(f.W((388, 400, 480), (404, 424, 470)), f.X)
+def u(f, g): n(f, g); g.turn(f.W((398, 412, 492), (404, 424, 470)), f.X)
 @glyph('r', 'I', 'R')
 def r(f, g):
-    x0 = f.W((0, 0, 0), (0, 0, 0)); x1 = f.W((214, 246, 330), (330, 352, 410)); h, X = f.h * f.p(1, 1.04, 1.1), f.X + f.o * .6; j = f.j; v = f.v
-    g.rect(x0, 0, x0 + v, f.X); g.stroke((x0 + v - j / 2, X * .56, 90, j), (x1 - f.p(20, 14, 8), X - h / 2, 0, h, 0), (x1, X - h / 2, 0, h))
+    x1 = f.W((214, 248, 334), (334, 356, 414)); h, X = f.h * f.p(1, 1.04, 1.1), f.X + f.o * .6; j = f.j; v = f.v
+    g.rect(0, 0, v, f.X); g.stroke((v - j / 2, X * .56, 90, j), (x1 - f.p(26, 20, 12), X - h / 2, 0, h, 0), (x1, X - h / 2, 0, h), cut=(None, 90))
 @glyph('dotlessi')
 def dotlessi(f, g):
     v = f.v; g.rect(0, 0, v, f.X)
@@ -71,65 +71,63 @@ def over(f, g, x, dy=0): g.eye(x, f.X + f.gap + dy, f.ew, f.eh)
 def i(f, g): dotlessi(f, g); over(f, g, f.v / 2)
 @glyph('dotlessj', 'J')
 def dotlessj(f, g):
-    v, h = f.v, f.h; c = f.W((-62, -68, -60), (-170, -168, -130)); y = f.D + h / 2
-    g.stroke((v / 2, f.X, -90, v, 0), (v / 2, f.D + f.p(120, 140, 190), -90, v), (lerp(v / 2, c, .62), y, 180, h), (c, y + f.p(14, 14, 10), 160, h * .97), cut=(0, 90))
+    v, h = f.v, f.h; c = f.W((-72, -80, -72), (-190, -188, -150)); y = f.D + h / 2
+    g.stroke((v / 2, f.X, -90, v, 0), (v / 2, f.D + f.p(120, 146, 190), -90, v), (f.W((-40, -42, -28), (-100, -92, -64)), y, 180, h, 0), (c, y, 180, h), cut=(0, 90))
     if f.mono: g.rect(-f.p(170, 176, 180), f.X - h, v / 2, f.X)
 @glyph('j', 'J')
 def j(f, g): dotlessj(f, g); over(f, g, f.v / 2)
 @glyph('l', 'I', 'L')
 def l(f, g):
-    if f.mono: tail(f, g, 0, f.A, f.v, f.p(212, 236, 290)); g.rect(-f.p(180, 180, 168), f.A - f.h, f.v / 2, f.A)
-    else: tail(f, g, 0, f.A, f.v, f.p(130, 184, 286))
+    if f.mono: tail(f, g, 0, f.A, f.v, f.p(220, 244, 296), f.p(110, 100, 70)); g.rect(-f.p(180, 180, 168), f.A - f.h, f.v / 2, f.A)
+    else: tail(f, g, 0, f.A, f.v, f.p(112, 168, 266))
 @glyph('t', 'T', 'L')
 def t(f, g):
-    x, v = f.W((104, 98, 78), (134, 138, 120)), f.v; e = x + f.W((164, 220, 334), (262, 292, 346)); tail(f, g, x, f.p(664, 672, 690), v, e - x)
-    g.rect(0, f.X - f.h, e - f.p(6, 6, 6), f.X)
+    x, v = f.W((96, 88, 70), (134, 138, 120)), f.v; e = x + f.W((156, 210, 316), (268, 296, 348)); tail(f, g, x, f.p(664, 672, 690), v, e - x, f.W((48, 48, 34), (110, 100, 70)))
+    g.rect(0, f.X - f.h, e - f.p(2, 2, 2), f.X)
 @glyph('f', 'T', 'F')
 def f_(f, g):
     x, v, h = f.W((104, 100, 80), (140, 140, 120)), f.v, f.h; e = x + f.W((168, 212, 300), (280, 306, 360)); T = f.A + 4
     g.stroke((x + v / 2, 0, 90, v, 0), (x + v / 2, T - f.p(140, 158, 200), 90, v), (lerp(x, e, .82), T - h / 2, 0, h, 0), (e, T - h / 2, 0, h), cut=(0, 90))
     g.rect(0, f.X - h, e - f.p(4, 6, 4), f.X)
 @glyph('o', 'O', 'O')
-def o(f, g): w = f.W((462, 484, 566), (440, 464, 510)); g.ring(0, -f.o, w, f.X + f.o, f.v * 1.04, f.h)
+def o(f, g): w = f.W((490, 512, 594), (440, 464, 510)); g.ring(0, -f.o, w, f.X + f.o, f.v * 1.04, f.h)
 @glyph('b', 'I', 'O')
-def b(f, g): w = f.W((440, 462, 546), (424, 448, 492)); g.rect(0, 0, f.v, f.A); bowl(f, g, 0, w)
+def b(f, g): w = f.W((460, 484, 566), (424, 448, 492)); g.rect(0, 0, f.v, f.A); bowl(f, g, 0, w)
 @glyph('d', 'O', 'I')
 def d(f, g): b(f, g); g.flip()
 @glyph('p', 'I', 'O')
-def p_(f, g): w = f.W((440, 462, 546), (424, 448, 492)); g.rect(0, f.D, f.v, f.X); bowl(f, g, 0, w)
+def p_(f, g): w = f.W((460, 484, 566), (424, 448, 492)); g.rect(0, f.D, f.v, f.X); bowl(f, g, 0, w)
 @glyph('q', 'O', 'I')
 def q(f, g): p_(f, g); g.flip()
 @glyph('g', 'O', 'I')
 def g_(f, g):
-    w = f.W((440, 460, 540), (424, 448, 492)); v, h, D = f.v, f.h, f.D - f.p(4, 6, 14); bowl(f, g, 0, w); g.flip(w); x = w - v / 2
-    g.stroke((x, f.X, -90, v, 0), (x, f.p(-10, 6, 34), -90, v), (w * .49, D + h / 2, 180, h), (f.p(44, 58, 66), D + h / 2 + f.p(44, 44, 32), f.p(143, 145, 152), h * 1.0), cut=(0, None))
+    w = f.W((460, 482, 562), (424, 448, 492)); v, h, D = f.v, f.h * f.p(1, .97, .78), f.D - f.p(10, 14, 26); bowl(f, g, 0, w); g.flip(w); x = w - v / 2; u = v * f.p(.95, .90, .80)
+    g.stroke((x, f.X, -90, v, 0), (x, f.p(-4, 14, 50), -90, v), (w * .495, D + h / 2, 180, h), (u * .5 + f.p(16, 18, 14), D + f.p(104, 122, 146), 97, u), cut=(0, 0))
 @glyph('c', 'O', 'C')
 def c(f, g):
-    w = f.W((420, 440, 522), (424, 442, 490)); v, h, X, o_ = f.v * 1.04, f.h, f.X, f.o; x = w * .525
-    g.stroke((w - v * .47, X * f.p(.715, .70, .675), 113, v * .92), (x, X + o_ - h / 2, 180, h), (v / 2, X / 2, -90, v), (x, -o_ + h / 2, 0, h), (w - v * .47, X * f.p(.285, .30, .325), 67, v * .92), cut=(0, 0))
+    w = f.W((450, 472, 550), (434, 456, 500)); v, h, X, o_ = f.v * 1.04, f.h, f.X, f.o; x = w * .515; u = v * .94; y_ = f.p(.690, .672, .655)
+    g.stroke((w - u * .5 - 2, X * y_, 100, u), (x, X + o_ - h / 2, 180, h), (v / 2, X / 2, -90, v), (x, -o_ + h / 2, 0, h), (w - u * .5 - 2, X * (1 - y_), 80, u), cut=(0, 0))
 @glyph('e', 'O', 'C')
 def e(f, g):
-    w = f.W((446, 466, 550), (440, 460, 506)); v, h, X, o_ = f.v * 1.03, f.h, f.X, f.o; hb = f.p(24, 66, 106); y = X * f.p(.51, .505, .50)
-    g.stroke((w - v / 2, y - hb / 2, 90, v), (w / 2, X + o_ - h / 2, 180, h), (v / 2, X / 2, -90, v), (w * .52, -o_ + h / 2, 0, h), (w - v * .50, X * f.p(.262, .262, .262), 60, v * .88), cut=(0, 0))
+    w = f.W((476, 498, 578), (446, 468, 510)); v, h, X, o_ = f.v * 1.03, f.h, f.X, f.o; hb = f.p(24, 66, 106); y = X * f.p(.51, .507, .505); u = v * .92
+    g.stroke((w - v / 2, y - hb / 2, 90, v), (w / 2, X + o_ - h / 2, 180, h), (v / 2, X / 2, -90, v), (w * .505, -o_ + h / 2, 0, h), (w - u * .5 - f.p(10, 10, 6), X * f.p(.300, .298, .248), 77, u), cut=(0, 0))
     g.rect(v / 2, y - hb / 2, w - v / 2, y + hb / 2)
 @glyph('s', 'S', 'S')
-def s(f, g): g.add(ess(f, f.W((350, 380, 486), (380, 408, 474)), f.X, f.v * .97, f.h * f.p(1, .98, .90), .503))
+def s(f, g): g.add(ess(f, f.W((392, 424, 526), (396, 424, 484)), f.X, f.v * .97, f.h * f.p(1, .98, .88), .503))
 @glyph('a', 'A', 'L')
 def a(f, g):
     v, h, X, o_ = f.v, f.h, f.X, f.o
-    if f.italic_a:
-        w = f.W((440, 460, 540), (418, 442, 488)); bowl(f, g, 0, w); g.flip(w); tail(f, g, w - v, X, v, v + f.W((66, 62, 60), (56, 52, 40))); return
-    w = f.W((374, 398, 484), (380, 404, 458)); x = w - v / 2; hb = f.p(24, 66, 112); yb = X * f.p(.575, .575, .575)
-    g.stroke((v * .52 + f.p(12, 10, 2), X * f.p(.745, .735, .725), 66, v * .88), (w * .49, X + o_ - h / 2, 0, h), (x, X * .63, -90, v, 0), (x, f.p(96, 112, 150), -90, v), (w + f.p(20, 14, 4), -o_ * .6 + h * .46, 0, h * .92), (w + f.p(56, 56, 52), -o_ * .6 + h * .46 + f.p(9, 9, 6), 20, h * .9), cut=(0, 90))
+    w = f.W((404, 432, 516), (396, 418, 464)); x = w - v / 2; hb = f.p(24, 66, 110); yb = X * f.p(.585, .588, .59); u = v * .93; e_ = w + f.W((42, 40, 34), (56, 52, 40)); hf = h * .92
+    g.stroke((u * .5 + f.p(20, 20, 10), X * f.p(.715, .700, .695), 81, u), (w * .495, X + o_ - h / 2, 0, h), (x, X * .64, -90, v, 0), (x, f.p(88, 104, 136), -90, v), (w + f.p(28, 26, 14), hf / 2, 0, hf, 0), (e_, hf / 2, 0, hf), cut=(0, 90))
     j_ = min(f.j, v * .7)
-    g.stroke((x, yb - hb / 2, 180, hb, 0), (w * .50, yb - hb / 2, 180, hb), (v / 2, X * f.p(.275, .275, .28), -90, v), (w * .43, -o_ + h * .47, 0, h * .94), (w - v + j_ / 2, X * .36, 90, j_))
+    g.stroke((x, yb - hb / 2, 180, hb, 0), (w * .52, yb - hb / 2, 180, hb), (v / 2, X * f.p(.280, .280, .282), -90, v), (w * .43, -o_ + h * .47, 0, h * .94), (w - v + j_ / 2, X * .37, 90, j_))
 def wx(w, dx, dy): return w * math.hypot(dx, dy) / abs(dy)
 @glyph('v', 'D', 'D')
 def v_(f, g):
-    w = f.W((430, 462, 576), (440, 470, 540)); chev(f, g, 0, w, f.X, wx(f.v * .97, w * .4, f.X), f.p(30, 92, 200))
+    w = f.W((446, 480, 592), (444, 474, 542)); chev(f, g, 0, w, f.X, wx(f.v * .97, w * .4, f.X), f.p(30, 94, 204))
 @glyph('w', 'D', 'D')
 def w_(f, g):
-    W, X = f.W((660, 712, 880), (512, 540, 588)), f.X; t = wx(f.W((25, 76, 160), (24, 62, 104)), W * .2, X); fl = f.W((29, 86, 172), (28, 68, 112)); c = W * .5; y = f.W((X,) * 3, (X * .82,) * 3)
+    W, X = f.W((680, 734, 900), (512, 540, 588)), f.X; t = wx(f.W((25, 76, 160), (24, 62, 104)), W * .2, X); fl = f.W((29, 86, 172), (28, 68, 112)); c = W * .5; y = f.W((X,) * 3, (X * .82,) * 3)
     lo = W * f.p(.262, .268, .275)
     for k in (0, 1):
         q = Glyph(f.K); a_, b_ = lo - fl / 2, lo + fl / 2; hi = c - fl / 2
@@ -143,24 +141,26 @@ def x_(f, g):
     g.diag(0, 0, w - t - s_, X, t); g.diag(w - t, 0, s_, X, t)
 @glyph('y', 'D', 'D')
 def y(f, g):
-    w = f.W((430, 462, 576), (440, 470, 540)); X = f.X; t = wx(f.v * .97, w * .4, X); fl = f.p(30, 92, 200); c = w / 2
-    m_, D = (w - (c + fl / 2)) / X, f.D; xd = c + fl / 2 + m_ * D; ml = (c - fl / 2) / X
-    yj = (ml * X - (xd - t) + m_ * D) / (m_ + ml)      # where the short stroke's left edge meets the long one's
-    g.poly((w - t, X), (w, X), (xd, D), (xd - t, D)); xj = ml * (X - yj); g.poly((0, X), (t, X), (xj + t, yj), (xj, yj))
+    w = f.W((446, 480, 592), (444, 474, 542)); X, D = f.X, f.D; vd = f.v * .97; t = wx(vd, w * .4, X); fl = f.p(30, 94, 204); c = w / 2; xb = c + fl / 2; h = f.h * f.p(1, 1, .92)
+    m_, ml = (w - xb) / X, (c - fl / 2) / X; yj = (ml * X - xb + t) / (m_ + ml); xj = ml * (X - yj); g.poly((0, X), (t, X), (xj + t, yj), (xj, yj))
+    at = lambda y_: xb - t / 2 + m_ * y_; y1 = f.p(-70, -52, -10); yh = D + h / 2; xh = at(yh); an = ang((at(X), X), (at(0), 0))
+    g.stroke((at(X), X, an, vd, 0), (at(y1), y1, an, vd), (xh - f.p(44, 58, 84), yh, 180, h, 0), (xh - f.p(92, 112, 146), yh, 180, h), cut=(0, 90))
 @glyph('z', 'Z', 'Z')
 def z(f, g):
     w, X, h = f.W((370, 398, 496), (404, 428, 484)), f.X, f.h * .98; g.rect(f.p(6, 6, 6), X - h, w - 2, X); g.rect(0, 0, w, h); t = wx(f.v * .97, w * .75, X - h)
     g.poly((0, h), (0, h * .5), (t * .9, h * .5), (w - 2, X - h), (w - 2, X - h * .5), (w - t * .9, X - h * .5))
-def kay(f, g, X, w, w2, T, yj, v, vd):
-    """The arm and the leg leave the stem from one spot."""
-    x = v; fl = f.p(26, 74, 96); g.rect(0, 0, v, T); u, lo = yj + fl / 2, yj - fl / 2
-    t1 = wx(vd, w - x, X - yj); t2 = wx(vd, w2 - x, yj); a, b = (w - t1, X), (w2 - t2, 0)
-    m1, m2 = (a[0] - x) / (X - u), (b[0] - x) / lo           # x per y, going up and going down
-    # inner lines: x = x0 + t1 + m1 (y - u) and x = x0 + t2 + m2 (lo - y)
-    y = (t2 + m2 * lo - t1 + m1 * u) / (m1 + m2); xi = x + t1 + m1 * (y - u)
-    g.poly((x - 1, u), (x - 1, lo), b, (w2, 0), (xi, y), (w, X), a)
+def kay(f, g, X, w, w2, T, y0, v, vd):
+    """One shape right of the stem: the arm runs down into the stem, the leg stands off the arm."""
+    g.rect(0, 0, v, T); t1 = t2 = vd * 1.3
+    for _ in range(12): t1 = wx(vd, w - t1 - v, X - y0)
+    m1 = (w - t1 - v) / (X - y0); low = y0 - t1 / m1                                      # x per y along the arm; where its right edge would meet the stem
+    if f.t > 1.5: xq, yq, low = v + 8, X * .36, X * .33                                   # Black: the arm is too wide for that, so the leg starts at the stem
+    else: xq = v + f.p(70, 66, 0) * X / 600; yq = y0 + (xq - v - t1) / m1
+    for _ in range(12): t2 = wx(vd * 1.02, w2 - t2 - xq, yq)
+    m2 = (w2 - t2 - xq) / yq; yn = (w2 - w + m1 * X) / (m1 + m2); xn = w2 - m2 * yn       # the notch between arm and leg
+    g.poly((v - 1, low), (xq, yq), (w2 - t2, 0), (w2, 0), (xn, yn), (w, X), (w - t1, X), (v - 1, y0))
 @glyph('k', 'I', 'K')
-def k(f, g): kay(f, g, f.X, f.W((374, 408, 522), (396, 430, 506)), f.W((394, 432, 552), (416, 452, 530)), f.A, f.X * f.p(.485, .485, .50), f.v, f.v * f.p(.97, .97, .86))
+def k(f, g): kay(f, g, f.X, f.W((386, 424, 548), (400, 434, 510)), f.W((404, 446, 576), (420, 456, 534)), f.A, f.X * f.p(.37, .40, .52), f.v, f.v * f.p(.97, .97, .90))
 
 # ---- capitals ----
 @glyph('I')
@@ -168,7 +168,7 @@ def I(f, g):
     if f.mono: a_ = f.p(210, 216, 226); g.rect(-f.V / 2, 0, f.V / 2, f.C); [g.rect(-a_, y_, a_, y_ + f.H) for y_ in (0, f.C - f.H)]
     else: g.rect(0, 0, f.V, f.C)
 @glyph('H')
-def H_(f, g): w, C = f.W((502, 520, 590), (430, 452, 500)), f.C; g.rect(0, 0, f.V, C); g.rect(w - f.V, 0, w, C); g.rect(f.V / 2, C * .515 - f.H / 2, w - f.V / 2, C * .515 + f.H / 2)
+def H_(f, g): w, C = f.W((520, 538, 606), (430, 452, 500)), f.C; g.rect(0, 0, f.V, C); g.rect(w - f.V, 0, w, C); g.rect(f.V / 2, C * .515 - f.H / 2, w - f.V / 2, C * .515 + f.H / 2)
 @glyph('E', 'I', 'E')
 def E(f, g):
     w, C = f.W((400, 432, 500), (404, 428, 474)), f.C; g.rect(0, 0, f.V, C); g.rect(f.V / 2, 0, w, f.H); g.rect(f.V / 2, C - f.H, w - 6, C); hm = f.H * .96; g.rect(f.V / 2, C * .52 - hm / 2, w - f.p(34, 34, 28), C * .52 + hm / 2)
@@ -178,26 +178,26 @@ def F_(f, g):
 @glyph('L', 'I', 'P')
 def L_(f, g): w = f.W((364, 396, 466), (396, 420, 468)); g.rect(0, 0, f.V, f.C); g.rect(f.V / 2, 0, w, f.H)
 @glyph('T', 'T', 'T')
-def T_(f, g): w = f.W((490, 524, 600), (468, 492, 532)); g.rect(0, f.C - f.H, w, f.C); g.rect(w / 2 - f.V / 2, 0, w / 2 + f.V / 2, f.C - f.H / 2)
+def T_(f, g): w = f.W((508, 542, 616), (468, 492, 532)); g.rect(0, f.C - f.H, w, f.C); g.rect(w / 2 - f.V / 2, 0, w / 2 + f.V / 2, f.C - f.H / 2)
 @glyph('O', 'O', 'O')
-def O_(f, g): w = f.W((630, 656, 736), (462, 486, 530)); g.ring(0, -f.o, w, f.C + f.o, f.V * 1.02, f.H)
+def O_(f, g): w = f.W((656, 682, 758), (462, 486, 530)); g.ring(0, -f.o, w, f.C + f.o, f.V * 1.02, f.H)
 @glyph('Q', 'O', 'O')
 def Q(f, g):
-    O_(f, g); w = f.W((630, 656, 736), (462, 486, 530)); a_ = f.p(150, 150, 118); g.bar((w * .60, a_ + 24), (w * .60 + a_ * 1.12, -f.p(28, 32, 40)), f.V * .97, cut=(None, None))
+    O_(f, g); w = f.W((656, 682, 758), (462, 486, 530)); T = f.p(186, 184, 172); t = wx(f.V * .95, w * .33, T); g.diag(w * f.p(.985, .985, 1.0) - t, 0, w * .555, T, t)
 @glyph('C', 'O', 'C')
 def C_(f, g):
-    w = f.W((590, 612, 690), (460, 482, 528)); V, H, C, o_ = f.V * 1.02, f.H, f.C, f.o; x = w * .53
-    g.stroke((w - V * .47, C * f.p(.72, .705, .675), 112, V * .94), (x, C + o_ - H / 2, 180, H), (V / 2, C / 2, -90, V), (x, -o_ + H / 2, 0, H), (w - V * .47, C * f.p(.28, .295, .325), 68, V * .94), cut=(0, 0))
+    w = f.W((622, 646, 720), (466, 490, 532)); V, H, C, o_ = f.V * 1.02, f.H, f.C, f.o; x = w * .52; u = V * .95; y_ = f.p(.690, .676, .655)
+    g.stroke((w - u * .5 - 3, C * y_, 101, u), (x, C + o_ - H / 2, 180, H), (V / 2, C / 2, -90, V), (x, -o_ + H / 2, 0, H), (w - u * .5 - 3, C * (1 - y_), 79, u), cut=(0, 0))
 @glyph('G', 'O', 'I')
 def G(f, g):
-    w = f.W((606, 632, 712), (462, 486, 532)); V, H, C, o_ = f.V * 1.02, f.H, f.C, f.o; x = w * .52; y = C * f.p(.475, .485, .50)
-    g.stroke((w - V * .47 - f.p(8, 8, 6), C * f.p(.735, .72, .70), 114, V * .94), (x, C + o_ - H / 2, 180, H), (V / 2, C / 2, -90, V), (x, -o_ + H / 2, 0, H), (w - V / 2, C * .34, 90, V, 0), (w - V / 2, y, 90, V), cut=(0, 0))
+    w = f.W((636, 662, 738), (466, 490, 534)); V, H, C, o_ = f.V * 1.02, f.H, f.C, f.o; x = w * .51; y = C * f.p(.49, .50, .51); u = V * .95
+    g.stroke((w - u * .5 - f.p(12, 12, 8), C * f.p(.705, .690, .685), 102, u), (x, C + o_ - H / 2, 180, H), (V / 2, C / 2, -90, V), (x, -o_ + H / 2, 0, H), (w - V / 2, C * .345, 90, V, 0), (w - V / 2, y, 90, V), cut=(0, 0))
     g.rect(w * f.p(.54, .53, .53), y - H, w - V / 2, y)
 def lobe(f, g, x1, y0, y1, v, h, x=0, h0=None):
     """A bowl with level top and bottom, as on D, P, B and R."""
     h0 = h0 or h; r = (y1 - y0) / 2; c = max(f.V, x1 - max(r * 1.04, (x1 - x) * .52)); g.stroke((x + f.V / 2, y1 - h / 2, 0, h, 0), (c, y1 - h / 2, 0, h), (x1 - v / 2, (y0 + y1) / 2, -90, v), (c, y0 + h0 / 2, 180, h0, 0), (x + f.V / 2, y0 + h0 / 2, 180, h0))
 @glyph('D', 'I', 'O')
-def D_(f, g): w = f.W((560, 584, 664), (438, 462, 512)); g.rect(0, 0, f.V, f.C); lobe(f, g, w, 0, f.C, f.V * 1.02, f.H)
+def D_(f, g): w = f.W((576, 600, 680), (438, 462, 512)); g.rect(0, 0, f.V, f.C); lobe(f, g, w, 0, f.C, f.V * 1.02, f.H)
 @glyph('P', 'I', 'P')
 def P_(f, g): w = f.W((456, 486, 574), (424, 448, 504)); g.rect(0, 0, f.V, f.C); lobe(f, g, w, f.C * f.p(.445, .425, .385), f.C, f.V, f.H)
 @glyph('R', 'I', 'K')
@@ -205,16 +205,16 @@ def R(f, g):
     w = f.W((456, 486, 576), (424, 448, 504)); C = f.C; y = C * f.p(.455, .44, .405); g.rect(0, 0, f.V, C); lobe(f, g, w, y, C, f.V, f.H); e = f.W((478, 520, 634), (446, 478, 540)); x = w * f.p(.52, .50, .44); t = wx(f.V * .97, e - x - f.V, y); g.diag(e - t, 0, x - t * .1, y + f.H * .6, t)
 @glyph('B', 'I', 'S')
 def B(f, g):
-    w = f.W((476, 508, 604), (430, 456, 512)); C = f.C; hm = f.H * f.p(1, .96, .84); m_ = C * .522; g.rect(0, 0, f.V, C)
+    w = f.W((484, 518, 614), (430, 456, 512)); C = f.C; hm = f.H * f.p(1, .96, .84); m_ = C * .522; g.rect(0, 0, f.V, C)
     lobe(f, g, w * f.p(.93, .94, .955), m_ - hm / 2, C, f.V * .97, f.H * f.p(1, 1, .92), h0=hm); r_ = Glyph(f.K); lobe(f, g, w, 0, m_ + hm / 2, f.V, hm, h0=f.H * f.p(1, 1, .92))
 @glyph('J', 'S', 'I')
 def J(f, g):
-    w = f.W((374, 408, 500), (396, 420, 480)); V, H = f.V, f.H; g.stroke((w - V / 2, f.C, -90, V, 0), (w - V / 2, f.C * .30, -90, V), (w * .485, -f.o + H / 2, 180, H), (V * .47, f.C * f.p(.255, .265, .285), 100, V * .94), cut=(0, 0))
+    w = f.W((374, 408, 500), (396, 420, 480)); V, H = f.V, f.H; g.stroke((w - V / 2, f.C, -90, V, 0), (w - V / 2, f.C * .30, -90, V), (w * .485, -f.o + H / 2, 180, H), (V * .475, f.C * f.p(.285, .295, .305), 96, V * .95), cut=(0, 0))
     if f.mono: g.rect(w * .3, f.C - H, w - V / 2, f.C)
 @glyph('U')
-def U(f, g): w = f.W((506, 528, 604), (432, 456, 508)); V, H = f.V, f.H; y_ = f.C * .37; g.stroke((V / 2, f.C, -90, V, 0), (V / 2, y_, -90, V), (w / 2, -f.o + H / 2, 0, H), (w - V / 2, y_, 90, V, 0), (w - V / 2, f.C, 90, V))
+def U(f, g): w = f.W((520, 542, 616), (432, 456, 508)); V, H = f.V, f.H; y_ = f.C * .37; g.stroke((V / 2, f.C, -90, V, 0), (V / 2, y_, -90, V), (w / 2, -f.o + H / 2, 0, H), (w - V / 2, y_, 90, V, 0), (w - V / 2, f.C, 90, V))
 @glyph('S', 'S', 'S')
-def S(f, g): g.add(ess(f, f.W((456, 494, 598), (428, 458, 520)), f.C, f.V * .98, f.H * f.p(1, 1, .94), .507))
+def S(f, g): g.add(ess(f, f.W((482, 520, 622), (428, 458, 520)), f.C, f.V * .98, f.H * f.p(1, 1, .94), .507))
 @glyph('V', 'D', 'D')
 def V_(f, g): w = f.W((560, 600, 716), (476, 508, 560)); chev(f, g, 0, w, f.C, wx(f.V * .98, w * .42, f.C), f.p(32, 102, 222))
 @glyph('W', 'D', 'D')
@@ -237,15 +237,15 @@ def Z(f, g):
     w, C, H = f.W((484, 520, 616), (436, 464, 520)), f.C, f.H; g.rect(8, C - H, w - 4, C); g.rect(0, 0, w, H); t = wx(f.V * .97, w * .75, C - H); g.poly((0, H), (0, H * .5), (t * .9, H * .5), (w - 4, C - H), (w - 4, C - H * .5), (w - t * .9, C - H * .5))
 @glyph('N')
 def N_(f, g):
-    w, C = f.W((516, 540, 620), (432, 456, 506)), f.C; V = f.W((28, 88, 192), (27, 78, 146)); t = wx(V * .98, w * .7, C); g.rect(0, 0, V, C); g.rect(w - V, 0, w, C); g.diag(w - t, 0, 0, C, t)
+    w, C = f.W((532, 556, 634), (432, 456, 506)), f.C; V = f.W((28, 88, 192), (27, 78, 146)); t = wx(V * .98, w * .7, C); g.rect(0, 0, V, C); g.rect(w - V, 0, w, C); g.diag(w - t, 0, 0, C, t)
 @glyph('M')
 def M(f, g):
     w, C = f.W((620, 652, 782), (456, 482, 530)), f.C; V = f.W((27, 86, 184), (26, 70, 122)); t = wx(V * .98, w * .35, C); g.rect(0, 0, V, C); g.rect(w - V, 0, w, C); fl = f.W((30, 92, 194), (28, 74, 128)); y_ = f.W((0, 0, 0), (C * .30, C * .28, C * .24)); chev(f, g, 0, w, C, t, fl, y0=y_)
 @glyph('K', 'I', 'K')
-def K(f, g): kay(f, g, f.C, f.W((506, 550, 670), (434, 466, 540)), f.W((528, 576, 700), (454, 488, 560)), f.C, f.C * f.p(.488, .488, .50), f.V, f.V * f.p(.97, .97, .88))
+def K(f, g): kay(f, g, f.C, f.W((522, 570, 700), (438, 470, 544)), f.W((544, 596, 730), (458, 492, 564)), f.C, f.C * f.p(.335, .36, .49), f.V, f.V * f.p(.97, .97, .90))
 
 # ---- figures ----
-def fw(f): return f.W((452, 482, 570), (426, 450, 500))
+def fw(f): return f.W((482, 512, 596), (426, 450, 500))
 @glyph('zero', 'O', 'O')
 def zero(f, g):
     w = fw(f) + f.W((14, 14, 14), (0, 0, 0)); g.ring(0, -f.o, w, f.C + f.o, f.V, f.H)
@@ -259,12 +259,12 @@ def one(f, g):
 @glyph('two', 'Z', 'Z')
 def two(f, g):
     w = fw(f) - 10; V, H, C = f.V * .98, f.H, f.C; e_ = (V * .72, H * .45); d_ = (w * f.p(.64, .625, .60), C * f.p(.36, .37, .385)); t_ = ang(d_, e_)
-    g.stroke((V * .47 + 6, C * f.p(.725, .715, .70), 72, V * .94), (w * .485, C + f.o - H / 2, 0, H), (w - V / 2 - f.p(12, 10, 6), C * .705, -90, V), (*d_, t_, V * .97, 0), (*e_, t_, V * .97), cut=(0, 0)); g.rect(0, 0, w, H)
+    g.stroke((V * .475 + 6, C * f.p(.705, .692, .685), 80, V * .95), (w * .49, C + f.o - H / 2, 0, H), (w - V / 2 - f.p(12, 10, 6), C * .705, -90, V), (*d_, t_, V * .97, 0), (*e_, t_, V * .97), cut=(0, 0)); g.rect(0, 0, w, H)
 @glyph('three', 'S', 'S')
 def three(f, g):
     w = fw(f); V, H, C = f.V * .97, f.H * f.p(1, 1, .93), f.C; hm = f.H * f.p(1, .95, .80); y_ = C * .523; a_ = w * f.p(.33, .32, .28)
-    g.stroke((V * .47 + f.p(16, 14, 8), C * f.p(.755, .745, .735), 72, V * .92), (w * .485, C + f.o - H / 2, 0, H), (w - V / 2 - f.p(26, 24, 20), C * .748, -90, V), (w * .50, y_, 180, hm, 0), (a_, y_, 180, hm), cut=(0, 90))
-    g.stroke((a_, y_, 0, hm, 0), (w * .50, y_, 0, hm), (w - V / 2, C * .265, -90, V), (w * .485, -f.o + H / 2, 180, H), (V * .47, C * f.p(.235, .25, .27), 106, V * .92), cut=(90, 0))
+    g.stroke((V * .47 + f.p(16, 16, 10), C * f.p(.742, .732, .728), 80, V * .94), (w * .485, C + f.o - H / 2, 0, H), (w - V / 2 - f.p(26, 24, 20), C * .748, -90, V), (w * .50, y_, 180, hm, 0), (a_, y_, 180, hm), cut=(0, 90))
+    g.stroke((a_, y_, 0, hm, 0), (w * .50, y_, 0, hm), (w - V / 2, C * .265, -90, V), (w * .485, -f.o + H / 2, 180, H), (V * .47, C * f.p(.255, .268, .282), 99, V * .94), cut=(90, 0))
 @glyph('four', 'D', 'D')
 def four(f, g):
     w = fw(f) + f.p(22, 24, 30); V, H, C = f.V * .97, f.H, f.C; x = w - f.p(100, 98, 88); y_ = f.p(172, 160, 130); g.rect(x - V, 0, x, C); g.rect(0, y_, w, y_ + H); t_ = wx(f.V * .92, x * .7, C - y_); g.poly((0, y_ + H * .4), (0, y_ + H), (x - V * 1.02, C), (x - V * .4, C), (x - V * .4, C - f.p(24, 60, 120)), (t_ * .95, y_ + H * .4))
@@ -272,7 +272,7 @@ def four(f, g):
 def five(f, g):
     w = fw(f) - 2; V, H, C = f.V * .97, f.H * f.p(1, 1, .95), f.C; g.rect(w * .12, C - H, w * f.p(.92, .93, .95), C); T = C * .655
     g.poly((w * .12, C), (w * .12 + V * .98, C), (w * f.p(.065, .065, .055) + V * .97, C * .44), (w * f.p(.065, .065, .055), C * .44)); j_ = f.p(20, 58, 96)
-    g.stroke((w * .075 + j_ / 2, C * .44, 62, j_), (w * .50, T - H / 2, 0, H), (w - V / 2, C * .318, -90, V), (w * .485, -f.o + H / 2, 180, H), (V * .47, C * f.p(.235, .25, .27), 106, V * .92), cut=(0, 0))
+    g.stroke((w * .075 + j_ / 2, C * .44, 62, j_), (w * .50, T - H / 2, 0, H), (w - V / 2, C * .318, -90, V), (w * .485, -f.o + H / 2, 180, H), (V * .47, C * f.p(.255, .268, .282), 99, V * .94), cut=(0, 0))
 @glyph('six', 'O', 'O')
 def six_(f, g): g.add(six(f, fw(f) + 4, f.C))
 @glyph('nine', 'O', 'O')
@@ -289,21 +289,21 @@ def also(name, src, l, r, extra=None):
     @glyph(name, l, r)
     def _(f, g): f0(f, g); extra and extra(f, g)
 also('Eth', 'D', 'T', 'O', lambda f, g: g.rect(-f.p(62, 62, 50), f.C * .52 - f.H * .46, f.W((250, 262, 330), (210, 220, 262)), f.C * .52 + f.H * .46))
-also('Hbar', 'H', 'T', 'T', lambda f, g: g.rect(-f.p(58, 58, 44), f.C * .76 - f.H * .44, f.W((502, 520, 590), (430, 452, 500)) + f.p(58, 58, 44), f.C * .76 + f.H * .44))
-also('Tbar', 'T', 'T', 'T', lambda f, g: g.rect(f.W((490, 524, 600), (468, 492, 532)) * .5 - f.p(140, 150, 190), f.C * .44 - f.H * .44, f.W((490, 524, 600), (468, 492, 532)) * .5 + f.p(140, 150, 190), f.C * .44 + f.H * .44))
-also('Gstroke', 'G', 'O', 'T', lambda f, g: g.rect(f.W((606, 632, 712), (462, 486, 532)) * .62, f.C * .235 - f.H * .40, f.W((606, 632, 712), (462, 486, 532)) + f.p(50, 48, 36), f.C * .235 + f.H * .40))
-also('gstroke', 'g', 'O', 'T', lambda f, g: g.rect(f.W((440, 460, 540), (424, 448, 492)) * .58, -f.p(58, 62, 58) - f.h * .42, f.W((440, 460, 540), (424, 448, 492)) + f.p(46, 44, 30), -f.p(58, 62, 58) + f.h * .42))
+also('Hbar', 'H', 'T', 'T', lambda f, g: g.rect(-f.p(58, 58, 44), f.C * .76 - f.H * .44, f.W((520, 538, 606), (430, 452, 500)) + f.p(58, 58, 44), f.C * .76 + f.H * .44))
+also('Tbar', 'T', 'T', 'T', lambda f, g: g.rect(f.W((508, 542, 616), (468, 492, 532)) * .5 - f.p(140, 150, 190), f.C * .44 - f.H * .44, f.W((508, 542, 616), (468, 492, 532)) * .5 + f.p(140, 150, 190), f.C * .44 + f.H * .44))
+also('Gstroke', 'G', 'O', 'T', lambda f, g: g.rect(f.W((636, 662, 738), (462, 486, 532)) * .62, f.C * .235 - f.H * .40, f.W((636, 662, 738), (462, 486, 532)) + f.p(50, 48, 36), f.C * .235 + f.H * .40))
+also('gstroke', 'g', 'O', 'T', lambda f, g: g.rect(f.W((460, 482, 562), (424, 448, 492)) * .58, -f.p(58, 62, 58) - f.h * .42, f.W((460, 482, 562), (424, 448, 492)) + f.p(46, 44, 30), -f.p(58, 62, 58) + f.h * .42))
 also('hbar', 'h', 'T', 'I', lambda f, g: g.rect(-f.p(56, 54, 40), f.A * .845 - f.h * .42, f.p(200, 214, 280), f.A * .845 + f.h * .42))
 also('dcroat', 'd', 'O', 'T', lambda f, g: g.rect(-f.p(200, 214, 286), f.A * .845 - f.h * .42, f.p(56, 54, 40), f.A * .845 + f.h * .42))
 also('tbar', 't', 'T', 'L', lambda f, g: g.rect(0, f.X * .50 - f.h * .44, f.W((262, 300, 390), (380, 410, 440)), f.X * .50 + f.h * .44))
 @glyph('Thorn', 'I', 'O')
 def Thorn(f, g): w = f.W((456, 486, 574), (424, 448, 504)); g.rect(0, 0, f.V, f.C); lobe(f, g, w, f.C * f.p(.235, .22, .18), f.C * f.p(.78, .79, .80), f.V, f.H * f.p(1, 1, .95))
 @glyph('thorn', 'I', 'O')
-def thorn(f, g): w = f.W((440, 462, 546), (424, 448, 492)); g.rect(0, f.D, f.v, f.A); bowl(f, g, 0, w)
+def thorn(f, g): w = f.W((460, 484, 566), (424, 448, 492)); g.rect(0, f.D, f.v, f.A); bowl(f, g, 0, w)
 @glyph('Oslash', 'O', 'O')
-def Oslash(f, g): O_(f, g); w = f.W((630, 656, 736), (462, 486, 530)); t_ = f.W((26, 74, 130), (26, 66, 104)); g.diag(w * .07 - t_ / 2, -f.p(26, 26, 30), w * .93 - t_ / 2 - 10, f.C + f.p(26, 26, 30), t_ * 1.15)
+def Oslash(f, g): O_(f, g); w = f.W((656, 682, 758), (462, 486, 530)); t_ = f.W((26, 74, 130), (26, 66, 104)); g.diag(w * .07 - t_ / 2, -f.p(26, 26, 30), w * .93 - t_ / 2 - 10, f.C + f.p(26, 26, 30), t_ * 1.15)
 @glyph('oslash', 'O', 'O')
-def oslash(f, g): o(f, g); w = f.W((462, 484, 566), (440, 464, 510)); t_ = f.W((24, 64, 112), (24, 58, 90)); g.diag(w * .07 - t_ / 2, -f.p(26, 28, 32), w * .93 - t_ / 2 - 8, f.X + f.p(26, 28, 32), t_ * 1.2)
+def oslash(f, g): o(f, g); w = f.W((490, 512, 594), (440, 464, 510)); t_ = f.W((24, 64, 112), (24, 58, 90)); g.diag(w * .07 - t_ / 2, -f.p(26, 28, 32), w * .93 - t_ / 2 - 8, f.X + f.p(26, 28, 32), t_ * 1.2)
 def slash(f, g, x, y, r, h): g.bar((x - r, y - r * .62), (x + r, y + r * .62), h, cut=(90, 90))
 also('Lslash', 'L', 'T', 'P', lambda f, g: slash(f, g, f.V * .62, f.C * .46, f.p(110, 122, 150), f.H * .86))
 @glyph('lslash', 'T', 'L')
@@ -330,20 +330,20 @@ def ae(f, g):
 def oe(f, g):
     W = f.W((790, 822, 938), (512, 538, 578)); v = f.W((27, 84, 180), (25, 62, 96)); h = f.W((24, 72, 140), (24, 62, 96)); xe = W * .5 - v / 2; e_half(f, g, xe, W, v, h, min(f.p(24, 66, 104), h)); g.ring(0, -f.o, xe + v, f.X + f.o, v, h)
 @glyph('schwa', 'C', 'O')
-def schwa(f, g): e(f, g); g.turn(f.W((446, 466, 550), (440, 460, 506)), f.X)
+def schwa(f, g): e(f, g); g.turn(f.W((476, 498, 578), (440, 460, 506)), f.X)
 @glyph('Schwa', 'C', 'O')
 def Schwa(f, g):
     w = f.W((600, 624, 704), (462, 486, 530)); V, H, C, o_ = f.V * 1.02, f.H, f.C, f.o; y_ = C * .5
     g.stroke((w - V / 2, y_ - H / 2, 90, V), (w / 2, C + o_ - H / 2, 180, H), (V / 2, C / 2, -90, V), (w * .51, -o_ + H / 2, 0, H), (w - V * .5, C * .26, 62, V * .9), cut=(0, 0)); g.rect(V / 2, y_ - H / 2, w - V / 2, y_ + H / 2); g.turn(w, C)
 @glyph('eth', 'O', 'O')
 def eth(f, g):
-    w = f.W((462, 484, 566), (440, 464, 510)); T = f.X * .92; v = f.v * 1.03; g.ring(0, -f.o, w, T, v, f.h); g.stroke((w * .24, f.A - f.h * .35, -18, f.h * .9), (w - v / 2, T * .52, -90, v)); g.bar((w * .22, f.A * .74), (w * .84, f.A * .955), f.h * .72, cut=(90, 90))
+    w = f.W((490, 512, 594), (440, 464, 510)); T = f.X * .92; v = f.v * 1.03; g.ring(0, -f.o, w, T, v, f.h); g.stroke((w * .24, f.A - f.h * .35, -18, f.h * .9), (w - v / 2, T * .52, -90, v)); g.bar((w * .22, f.A * .74), (w * .84, f.A * .955), f.h * .72, cut=(90, 90))
 @glyph('eng', 'I', 'I')
 def eng(f, g):
-    w = f.W((388, 400, 480), (404, 424, 470)); v, h = f.v, f.h; g.rect(0, 0, v, f.X); arch(f, g, 0, w, foot=0); y_ = f.D + h / 2; g.stroke((w - v / 2, 4, -90, v, 0), (w - v / 2, f.D + f.p(120, 140, 190), -90, v), (w * .70, y_, 180, h), (w * .52, y_ + 12, 160, h * .97), cut=(None, 90))
+    w = f.W((398, 412, 492), (404, 424, 470)); v, h = f.v, f.h; g.rect(0, 0, v, f.X); arch(f, g, 0, w, foot=0); y_ = f.D + h / 2; g.stroke((w - v / 2, 4, -90, v, 0), (w - v / 2, f.D + f.p(120, 140, 190), -90, v), (w * .70, y_, 180, h), (w * .52, y_ + 12, 160, h * .97), cut=(None, 90))
 @glyph('Eng', 'I', 'I')
 def Eng(f, g):
-    N_(f, g); w = f.W((516, 540, 620), (432, 456, 506)); V = f.W((28, 88, 192), (27, 78, 146)); h = f.H; y_ = f.D + h / 2; g.stroke((w - V / 2, 4, -90, V, 0), (w - V / 2, f.D + f.p(120, 146, 196), -90, V), (w * .74, y_, 180, h), (w * .56, y_ + 12, 160, h * .97), cut=(None, 90))
+    N_(f, g); w = f.W((532, 556, 634), (432, 456, 506)); V = f.W((28, 88, 192), (27, 78, 146)); h = f.H; y_ = f.D + h / 2; g.stroke((w - V / 2, 4, -90, V, 0), (w - V / 2, f.D + f.p(120, 146, 196), -90, V), (w * .74, y_, 180, h), (w * .56, y_ + 12, 160, h * .97), cut=(None, 90))
 @glyph('germandbls', 'I', 'S')
 def germandbls(f, g):
     w = f.W((420, 448, 540), (412, 436, 484)); v, h, A = f.v, f.h * f.p(1, 1, .9), f.A + 4; m_ = f.X * f.p(.80, .79, .78)
@@ -368,7 +368,9 @@ def Saltillo(f, g): qs(f, g, 0)
 # ---- points and marks on the line ----
 def dot(f, g, x=0, y=0): g.eye(x, y - f.p(2, 3, 4), f.dw, f.dh)
 def com(f, g, x=0, y=0):
-    w = f.dw; g.eye(x - f.p(26, 30, 34) * .9, y - f.p(92, 100, 104), w, f.dh + f.p(90, 98, 102), lean=f.p(30, 34, 38), taper=f.p(.62, .60, .60))
+    """The full stop with a straight tail."""
+    dot(f, g, x, y); r_ = x + f.dw / 2; a_, b_, d_ = f.p(16, 32, 58), f.p(22, 50, 88), y - f.p(92, 106, 118)
+    g.poly((r_, y + f.dh * .45), (r_ - a_, d_), (r_ - a_ - b_, d_), (r_ - f.dw * .52, y + f.dh * .22))
 @glyph('period', 'P', 'P')
 def period(f, g): dot(f, g)
 @glyph('comma', 'P', 'P')
@@ -390,7 +392,7 @@ def exclam(f, g): bang(f, g)
 def exclamdown(f, g): bang(f, g); g.turn(0, f.X)
 def ask(f, g):
     w = f.W((390, 420, 512), (390, 416, 470)); V, H, C = f.V * .97, f.H, f.C; m_ = w * .50
-    g.stroke((V * .47, C * f.p(.75, .74, .73), 74, V * .94), (w * .49, C + f.o - H / 2, 0, H), (w - V / 2, C * .735, -90, V), (lerp(m_, w, .32), C * .47, -138, V * .97), (m_, f.dh + f.p(110, 96, 62), -90, V * f.p(.94, .94, .84), 0), (m_, f.dh + f.p(80, 64, 46), -90, V * f.p(.94, .94, .84)), cut=(0, 0)); dot(f, g, m_)
+    g.stroke((V * .475, C * f.p(.73, .72, .71), 80, V * .95), (w * .49, C + f.o - H / 2, 0, H), (w - V / 2, C * .735, -90, V), (lerp(m_, w, .32), C * .47, -138, V * .97), (m_, f.dh + f.p(110, 96, 62), -90, V * f.p(.94, .94, .84), 0), (m_, f.dh + f.p(80, 64, 46), -90, V * f.p(.94, .94, .84)), cut=(0, 0)); dot(f, g, m_)
 @glyph('question', 'S', 'S')
 def question(f, g): ask(f, g)
 @glyph('questiondown', 'S', 'S')
@@ -404,7 +406,7 @@ def quotesingle(f, g): qs(f, g, 0)
 def quotedbl(f, g): [qs(f, g, x) for x in (0, qd(f) * f.W((1, 1, .92), (1, 1, .8)))]
 def q9(f, g, x, y=0): com(f, g, x, f.A - f.dh + y)
 def q6(f, g, x):
-    i_ = len(g.items); com(f, g, 0, 0); g.turn(0, 0, i_); g.move(x, f.A - f.p(92, 100, 104) , i_)
+    i_ = len(g.items); com(f, g, 0, 0); g.turn(0, 0, i_); g.move(x, f.A - f.p(92, 106, 118), i_)
 @glyph('quoteright', 'Q', 'Q')
 def quoteright(f, g): q9(f, g, 0)
 @glyph('quotedblright', 'Q', 'Q')
@@ -521,7 +523,7 @@ def numbersign(f, g):
     for x in (w * .20, w * .66 - t * .3): g.diag(x - t * .1, 0, x + k_, C, t)
     g.rect(22, C * .66 - h / 2, w, C * .66 + h / 2); g.rect(0, C * .34 - h / 2, w - 22, C * .34 + h / 2)
 @glyph('dollar', 'S', 'S')
-def dollar(f, g): S(f, g); w = f.W((456, 494, 598), (428, 458, 520)); t = f.W((25, 68, 116), (25, 62, 90)); g.rect(w / 2 - t / 2, f.C - f.H * .5, w / 2 + t / 2, f.C + 90); g.rect(w / 2 - t / 2, -90, w / 2 + t / 2, f.H * .5)
+def dollar(f, g): S(f, g); w = f.W((482, 520, 622), (428, 458, 520)); t = f.W((25, 68, 116), (25, 62, 90)); g.rect(w / 2 - t / 2, f.C - f.H * .5, w / 2 + t / 2, f.C + 90); g.rect(w / 2 - t / 2, -90, w / 2 + t / 2, f.H * .5)
 @glyph('percent', 'O', 'O')
 def percent(f, g):
     W = f.W((740, 780, 930), (540, 556, 588)); r_ = f.W((276, 300, 384), (212, 230, 262)); v, h = f.W((25, 72, 132), (24, 54, 78)), f.W((24, 64, 106), (24, 50, 70)); T = f.C * f.W((.44, .455, .49), (.40, .42, .44))
@@ -546,12 +548,12 @@ def copyright_(f, g): circled(f, g, C_)
 def registered(f, g): circled(f, g, R)
 @glyph('trademark', 'T', 'Q')
 def trademark(f, g):
-    f2 = f.heavier(.25); f2.mono = False; k_ = f.W((.46, .47, .47), (.36, .37, .38)); q_ = Glyph(f.K); T_(f2, q_); q_.scale(k_).move(0, f.C * (1 - k_)); g.items += q_.items; m2 = Glyph(f.K); M(f2, m2); m2.scale(k_).move(f2.p(490, 524, 600) * k_ + f.p(46, 40, 26), f.C * (1 - k_)); g.items += m2.items
+    f2 = f.heavier(.25); f2.mono = False; k_ = f.W((.46, .47, .47), (.36, .37, .38)); q_ = Glyph(f.K); T_(f2, q_); q_.scale(k_).move(0, f.C * (1 - k_)); g.items += q_.items; m2 = Glyph(f.K); M(f2, m2); m2.scale(k_).move(f2.p(508, 542, 616) * k_ + f.p(46, 40, 26), f.C * (1 - k_)); g.items += m2.items
 @glyph('currency', 'M', 'M')
 def currency(f, g):
     w = f.W((400, 420, 480), (390, 406, 440)); y_ = 350; t = sg(f) * .92; g.ring(0, y_ - w / 2, w, y_ + w / 2, t * 1.05, t); [g.bar((w / 2 + a_ * w * .33, y_ + b_ * w * .33), (w / 2 + a_ * w * .60, y_ + b_ * w * .60), t * .95) for a_ in (1, -1) for b_ in (1, -1)]
 @glyph('cent', 'O', 'C')
-def cent(f, g): c(f, g); w = f.W((420, 440, 522), (424, 442, 490)); t = f.W((25, 68, 116), (25, 62, 90)); g.rect(w * .54 - t / 2, f.X - f.h * .5, w * .54 + t / 2, f.X + 96); g.rect(w * .54 - t / 2, -96, w * .54 + t / 2, f.h * .5)
+def cent(f, g): c(f, g); w = f.W((450, 472, 550), (424, 442, 490)); t = f.W((25, 68, 116), (25, 62, 90)); g.rect(w * .54 - t / 2, f.X - f.h * .5, w * .54 + t / 2, f.X + 96); g.rect(w * .54 - t / 2, -96, w * .54 + t / 2, f.h * .5)
 @glyph('sterling', 'S', 'S')
 def sterling(f, g):
     w = f.W((450, 484, 578), (424, 450, 506)); V, H, C = f.V * .96, f.H, f.C; x = w * .22
@@ -559,7 +561,7 @@ def sterling(f, g):
 @glyph('yen', 'D', 'D')
 def yen(f, g): Y(f, g); w = f.W((534, 576, 696), (472, 504, 560)); h = f.H * f.p(1, .88, .66); [g.rect(w * .14, y_ - h / 2, w * .86, y_ + h / 2) for y_ in (f.p(140, 136, 118), f.p(262, 264, 268))]
 @glyph('Euro', 'T', 'C')
-def Euro(f, g): C_(f, g); g.scale(1); w = f.W((590, 612, 690), (460, 482, 528)); h = f.H * f.p(1, .88, .66); g.move(f.p(50, 48, 30)); [g.rect(0, 350 + k_ * f.p(58, 66, 80) - h / 2, w * .66, 350 + k_ * f.p(58, 66, 80) + h / 2) for k_ in (1, -1)]
+def Euro(f, g): C_(f, g); g.scale(1); w = f.W((622, 646, 720), (460, 482, 528)); h = f.H * f.p(1, .88, .66); g.move(f.p(50, 48, 30)); [g.rect(0, 350 + k_ * f.p(58, 66, 80) - h / 2, w * .66, 350 + k_ * f.p(58, 66, 80) + h / 2) for k_ in (1, -1)]
 @glyph('peso', 'T', 'P')
 def peso(f, g): P_(f, g); w = f.W((456, 486, 574), (424, 448, 504)); h = f.H * f.p(1, .72, .46); [g.rect(-f.p(56, 54, 40), y_ - h / 2, w + f.p(56, 54, 40), y_ + h / 2) for y_ in (f.C * .79, f.C * f.p(.655, .64, .615))]
 @glyph('ruble', 'T', 'P')
@@ -569,7 +571,7 @@ def rupee(f, g):
     w = f.W((440, 474, 566), (420, 446, 500)); H, C, V = f.H * f.p(1, .95, .78), f.C, f.V * .96; g.rect(0, C - H, w, C); g.rect(0, C * .735 - H / 2, w, C * .735 + H / 2); y1 = C * f.p(.465, .455, .43)
     g.stroke((0, C - H / 2, 0, H, 0), (w * .34, C - H / 2, 0, H), (w * .80 - V / 2, C * .73, -90, V), (w * .34, y1 + H / 2, 180, H, 0), (0, y1 + H / 2, 180, H)); t = wx(V, w * .6, y1); g.diag(w * .92 - t, 0, w * f.p(.14, .12, .06), y1 + H * .5, t)
 @glyph('hryvnia', 'S', 'S')
-def hryvnia(f, g): g.add(ess(f, f.W((456, 494, 598), (428, 458, 520)), f.C, f.V * .98, f.H, .5).flip(f.W((456, 494, 598), (428, 458, 520)))); w = f.W((456, 494, 598), (428, 458, 520)); h = f.H * f.p(1, .84, .60); [g.rect(-f.p(30, 28, 20), 350 + k_ * f.p(62, 68, 80) - h / 2, w + f.p(30, 28, 20), 350 + k_ * f.p(62, 68, 80) + h / 2) for k_ in (1, -1)]
+def hryvnia(f, g): g.add(ess(f, f.W((482, 520, 622), (428, 458, 520)), f.C, f.V * .98, f.H, .5).flip(f.W((482, 520, 622), (428, 458, 520)))); w = f.W((482, 520, 622), (428, 458, 520)); h = f.H * f.p(1, .84, .60); [g.rect(-f.p(30, 28, 20), 350 + k_ * f.p(62, 68, 80) - h / 2, w + f.p(30, 28, 20), 350 + k_ * f.p(62, 68, 80) + h / 2) for k_ in (1, -1)]
 @glyph('sheqel', 'I', 'I')
 def sheqel(f, g):
     w = f.W((640, 680, 800), (490, 510, 546)); V, H, C = f.W((27, 82, 122), (25, 64, 80)), f.W((25, 74, 116), (24, 60, 86)), f.C; r_ = w * .70

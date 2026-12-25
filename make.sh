@@ -9,5 +9,7 @@ mkdir -p "$work"
   uv pip install -q -p "$work/venv/bin/python" fontmake==3.12.2 fonttools==4.69.1 brotli==1.2.1
 }
 export PYTHONDONTWRITEBYTECODE=1
+# One date for every build, so files change only when the drawings do.
+export SOURCE_DATE_EPOCH=1798156800
 "$work/venv/bin/python" "$here/build.py" "$work/built"
 "$work/venv/bin/python" "$here/pack.py" "$work/built" "$here/files"
