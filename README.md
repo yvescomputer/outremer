@@ -1,5 +1,10 @@
 # Outremer
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/outremer-dark.png">
+  <img alt="Outremer: the word for sea in many languages, its weight rising and falling from thin to black like waves" src="showcase/outremer-light.png">
+</picture>
+
 > **Only for products by Yves Computer Company.** You can read the source here, but the font may only be used in the company's own products.
 > It is not an open source font. See [LICENSE.md](LICENSE.md).
 
@@ -27,6 +32,7 @@ Regular and Black.
 | `characters.txt` | The characters in each web file |
 | `pack.py` | Cuts the web files |
 | `files/` | The result: `.woff2` for the desktop app, the extension and the website, `.ttf` for the iPhone app |
+| `showcase/` | The picture above; `showcase/render.sh` draws it again after the font changes |
 
 `./make.sh` runs all of it and needs [uv](https://docs.astral.sh/uv/). The build stops if a shape turns inside out
 between two weights or a character is missing.

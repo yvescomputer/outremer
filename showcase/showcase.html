@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Outremer</title>
+<!-- The picture in the README. Add #dark for the dark one. render.sh saves both. -->
+<style>
+@font-face { font-family: Outremer; src: url(../files/Outremer.ttf); font-weight: 100 900 }
+@font-face { font-family: Outremer; src: url(../files/Outremer-Italic.ttf); font-weight: 100 900; font-style: italic }
+@font-face { font-family: "Outremer Mono"; src: url(../files/OutremerMono.ttf); font-weight: 100 900 }
+@font-face { font-family: "Outremer Mono"; src: url(../files/OutremerMono-Italic.ttf); font-weight: 100 900; font-style: italic }
+:root { --bg: #f4f3f0; --fg: #15161a; --muted: #74767d }
+:root.dark { --bg: #0c0d0f; --fg: #ececed; --muted: #797c84 }
+* { margin: 0; box-sizing: border-box }
+body { width: 1600px; height: 1000px; overflow: hidden; position: relative; background: var(--bg); color: var(--fg); font-family: Outremer; font-synthesis: none }
+h1 { position: absolute; left: 72px; top: 52px; font-size: 208px; line-height: 1; font-weight: 500; letter-spacing: -.022em; margin-left: -12px }
+ul { position: absolute; right: 72px; top: 87px; list-style: none; padding: 0; font-size: 27px; line-height: 38px; font-weight: 450 }
+i { font-style: italic } .m { font-family: "Outremer Mono"; letter-spacing: -.02em }
+.row { position: absolute; left: 0; white-space: pre; line-height: 1 }
+</style>
+<h1>Outremer</h1>
+<ul><li>Text<li><i>Text Italic</i><li class="m">Mono<li class="m"><i>Mono Italic</i></ul>
+<script>
+if (location.hash === '#dark') document.documentElement.classList.add('dark')
+// "Sea" in languages the font covers.
+const words = 'mer sea Meer mare jūra hav moře deniz môr zee sjór tenger mar meri morze baħar itsaso dəniz more muir moana òkun morje laut maro det bahari kai'.split(' ')
+const W = 1600, TOP = 318, ROWS = 11, FIRST = 23, LAST = 159
+// Where each row starts, in its own size. Chosen so that no tail touches an accent below it.
+const SHIFT = [0, .31, .62, .93, 1.24, .25, .86, .87, 1.18, .19, .5]
+const ctx = document.createElement('canvas').getContext('2d')
+const width = (s, w) => (ctx.font = `${w} 200px Outremer`, ctx.measureText(s).width / 200)
+// Swell: long crests that run at a slant and grow towards the reader.
+function weight(x, t) {
+  const near = 1 - t, u = (x - W * .42) / W
+  const a = Math.sin(u * (5 + 5 * near) + t * 8.2 + .4), b = Math.sin(u * (11 + 6 * near) - t * 6.1 + 1.9)
+  const s = (a * .72 + b * .28 + 1) / 2
+  return Math.round(100 + 800 * Math.min(1, Math.max(0, (s - .1) / .8)) ** 1.15)
+}
+async function draw() {
+  await Promise.all(['', 'italic '].flatMap(s => ['Outremer', '"Outremer Mono"'].map(f => document.fonts.load(`${s}500 20px ${f}`))))
+  let y = TOP
+  for (let r = 0; r < ROWS; r++) {
+    const t = r / (ROWS - 1), size = FIRST * (LAST / FIRST) ** t
+    const row = document.createElement('div'); row.className = 'row'
+    let x = -size * (.4 + SHIFT[r]), k = r * 11, prev = ''
+    row.style.cssText = `left:${x}px;top:${y}px;font-size:${size}px`
+    while (x < W) for (const c of words[k++ % words.length] + ' ') {
+      if (x > W) break
+      const w = weight(x, t), s = document.createElement('span')
+      // Letters of different weights do not kern by themselves.
+      const kern = prev ? width(prev + c, w) - width(prev, w) - width(c, w) : 0
+      s.textContent = c; s.style.fontWeight = w; s.style.marginLeft = kern + 'em'
+      row.append(s); x += (width(c, w) + kern) * size; prev = c
+    }
+    document.body.append(row); y += size * .93
+  }
+  document.title = 'ready ' + Math.round(y)
+}
+draw()
+</script>
