@@ -5,7 +5,7 @@ from letters import ALL, CY, MARKS, NUM, Face
 
 FAMILY, VERSION = 'Outremer', '1.000'
 SLANT = 9.5
-RIGHTS = ('Copyright 2026 Yves Computer Company. All rights reserved.', 'Only for Klein and its surfaces. See LICENSE.md.')
+RIGHTS = ('Copyright 2026 Yves Computer Company. All rights reserved.', 'Only for products by Yves Computer Company. See LICENSE.md.')
 HERE = Path(__file__).parent
 
 # Room on each side of a letter, by the shape it shows there: Thin, Regular, Black.

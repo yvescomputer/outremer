@@ -1,10 +1,10 @@
 # Outremer
 
-> **Only for Klein.** You can read the source here, but the font may only be used in Klein's own surfaces.
+> **Only for products by Yves Computer Company.** You can read the source here, but the font may only be used in the company's own products.
 > It is not an open source font. See [LICENSE.md](LICENSE.md).
 
-Klein's typeface: text and mono, upright and italic, weights 100 to 900. Every letter, its spacing and its
-kerning are drawn for Klein. No other font's outlines are in it.
+The typeface of Yves Computer Company: text and mono, upright and italic, weights 100 to 900. Every letter, its
+spacing and its kerning were first drawn for Klein. No other font's outlines are in it.
 
 A calm Swiss grotesque for reading all day, in the spirit of Söhne and Geist: round bodies, strokes that wrap round
 to level ends, plain straight stems.
